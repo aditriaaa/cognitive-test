@@ -7,10 +7,26 @@
  * protocol produced which data.
  */
 const CONFIG = {
-  VERSION: "0.7.0", // 0.2.0: at-home accounts; 0.2.1: follow-ups only after "Yes", session 1 only; 0.2.2: caffeine detail split into "what" + "how much"; 0.3.0: battery of several tasks (M2, in progress); 0.3.1: intake asks about colour blindness, flanker 220 trials (~4 min); 0.4.0: TloadDback calibration (end of B4, B5) + 16-min fatigue task, test order random in blocks of 4 (M3, in progress); 0.5.0: all 8 sessions open, enrollment switch (M4); 0.5.1: T-rest video (YouTube, 16 min); 0.5.2: T-rest video = CC BY waterfall video from Wikimedia Commons, plain video player; 0.5.3: forgot password, local session start time recorded; 0.6.0: consent form at sign-up (draft wording); 0.6.1: pastel look around the tasks (task stimuli unchanged); 0.6.2: consent wording marked approved, draft banner off (wording unchanged); 0.6.3: study title on the home page; 0.7.0: video and fatigue task 10 min instead of 16 (Abhi, 2026-11-29), consent wording updated to match (new version, not yet approved)
+  // Version history (every data row records VERSION):
+  //   0.2.0: at-home accounts
+  //   0.2.1: follow-ups only after "Yes", session 1 only
+  //   0.2.2: caffeine detail split into "what" + "how much"
+  //   0.3.0: battery of several tasks (M2, in progress)
+  //   0.3.1: intake asks about colour blindness, flanker 220 trials (~4 min)
+  //   0.4.0: TloadDback calibration (end of B4, B5) + 16-min fatigue task, test order random in blocks of 4 (M3, in progress)
+  //   0.5.0: all 8 sessions open, enrollment switch (M4)
+  //   0.5.1: T-rest video (YouTube, 16 min)
+  //   0.5.2: T-rest video = CC BY waterfall video from Wikimedia Commons, plain video player
+  //   0.5.3: forgot password, local session start time recorded
+  //   0.6.0: consent form at sign-up (draft wording)
+  //   0.6.1: pastel look around the tasks (task stimuli unchanged)
+  //   0.6.2: consent wording marked approved, draft banner off (wording unchanged)
+  //   0.6.3: study title on the home page
+  //   0.7.0: video and fatigue task 10 min instead of 16 (Abhi, 2026-11-29), consent wording updated to match (new version 2026-11-29.1; adult sponsor approved by email the same day)
+  VERSION: "0.7.0",
 
   // Which session comes next is worked out automatically from how many
-  // sessions the participant has COMPLETED (see nextSession() in main.js):
+  // sessions the participant has COMPLETED (see nextSession() in js/schedule.js):
   //   session 1 = familiarization, then baselines, then the two test sessions.
   // ENROLLMENT SWITCH (hard rule 1: no participant data before IRB/SRC approval).
   // false = the site refuses NEW real (non-dev) sign-ups ("not open yet");
@@ -25,8 +41,8 @@ const CONFIG = {
   // approved" banner and real sign-ups are refused) until the new wording is
   // approved, and change version (it is saved with every consent).
   CONSENT: {
-    version: "2026-11-29.1",   // .1: video and fatigue task 10 minutes (was 16); otherwise as 2026-11-24.2 (approved)
-    approved: false            // NOT approved yet: send the new wording to the IRB/SRC, then set true
+    version: "2026-11-29.1",   // .1: video and fatigue task 10 minutes (was 16); otherwise as 2026-11-24.2
+    approved: true             // Abhi, 2026-11-29: adult sponsor approved the time change by email
   },
 
   SCHEDULE: {

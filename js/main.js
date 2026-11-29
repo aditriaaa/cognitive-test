@@ -65,8 +65,21 @@ function show(name) {
   }
 }
 
+// Shows a list of messages under a form (empty list = clear). textContent, so
+// a message is always shown as plain text, never read as HTML.
 function showErrors(form, errors) {
-  form.querySelector(".errors").innerHTML = errors.map((msg) => `<li>${msg}</li>`).join("");
+  const list = form.querySelector(".errors");
+  list.replaceChildren(...errors.map((msg) => Object.assign(document.createElement("li"), { textContent: msg })));
+}
+
+const isEmail = (text) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
+
+// Disables a form's submit button while `work` runs (no double taps), then
+// re-enables it. Returns what `work` returns.
+async function whileBusy(form, work) {
+  const button = form.querySelector("button[type=submit]");
+  button.disabled = true;
+  try { return await work(); } finally { button.disabled = false; }
 }
 
 // ---------------------------------------------------------------------------
@@ -93,9 +106,11 @@ function signupClosedReason() {
 
 function startConsent() {
   pendingConsent = null;
-  document.getElementById("consent-draft").hidden = CONFIG.CONSENT.approved;
   const step = document.getElementById("consent-step");
   const closed = signupClosedReason();
+  // The DRAFT notice only makes sense above a form someone can sign: shown in
+  // test mode while the wording isn't approved, never on the "not open" notice.
+  document.getElementById("consent-draft").hidden = CONFIG.CONSENT.approved || Boolean(closed);
   if (closed) {
     step.innerHTML = `<h1>Create account</h1><p class="errors">${closed}</p>
       <button type="button" class="link-btn" id="consent-back">Back</button>`;
@@ -162,7 +177,7 @@ async function onSignup(e) {
   if (!pendingConsent) return show("consent");
 
   const errors = [];
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email"))) errors.push("Enter a valid email address.");
+  if (!isEmail(v("email"))) errors.push("Enter a valid email address.");
   if (form.password.value.length < 8) errors.push("Password must be at least 8 characters.");
   if (form.password.value !== form.confirm_password.value) errors.push("The two passwords don't match.");
   if (!v("first_name")) errors.push("Enter your first name.");
@@ -175,14 +190,11 @@ async function onSignup(e) {
   if (errors.length) return;
 
   const intake = Object.fromEntries(intakeFields.map((el) => [el.name, el.value]));
-  const button = form.querySelector("button[type=submit]");
-  button.disabled = true;
-  const result = await createAccount({
+  const result = await whileBusy(form, () => createAccount({
     email: v("email"), password: form.password.value,
     first_name: v("first_name"), last_name: v("last_name"),
     intake, consent: pendingConsent, dev: DEV
-  });
-  button.disabled = false;
+  }));
 
   if (!result.ok) return showErrors(form, [result.error]);
   form.reset(); // clears the passwords from the page
@@ -197,10 +209,7 @@ async function onSignup(e) {
 async function onLogin(e) {
   e.preventDefault();
   const form = e.target;
-  const button = form.querySelector("button[type=submit]");
-  button.disabled = true;
-  const result = await login(form.email.value, form.password.value);
-  button.disabled = false;
+  const result = await whileBusy(form, () => login(form.email.value, form.password.value));
   form.password.value = "";
   if (!result.ok) return showErrors(form, [result.error]);
   form.reset();
@@ -216,11 +225,8 @@ async function onResetPassword(e) {
   const form = e.target;
   const sent = document.getElementById("reset-sent");
   sent.hidden = true;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.value.trim())) return showErrors(form, ["Enter a valid email address."]);
-  const button = form.querySelector("button[type=submit]");
-  button.disabled = true;
-  const result = await sendPasswordReset(form.email.value);
-  button.disabled = false;
+  if (!isEmail(form.email.value.trim())) return showErrors(form, ["Enter a valid email address."]);
+  const result = await whileBusy(form, () => sendPasswordReset(form.email.value));
   if (!result.ok) return showErrors(form, [result.error]);
   showErrors(form, []);
   // Same message whether or not the email has an account.
@@ -368,11 +374,8 @@ function buildTimeline(jsPsych, next) {
 // start time). Dev sessions start with DEV_. Code only: no name or email.
 // Used as the Firestore doc ID and (plus ".csv") as the backup copy's name.
 function makeSessionId(participant_id, next, startDate) {
-  const p = (n) => String(n).padStart(2, "0");
-  const d = startDate;
-  const stamp = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_` +
-                `${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
-  return `${DEV ? "DEV_" : ""}${participant_id}_S${p(next.number)}_${next.type}_${stamp}`;
+  const stamp = localDateTime(startDate).replace(" ", "_").replace(/:/g, "");   // 2026-10-09_154210
+  return `${DEV ? "DEV_" : ""}${participant_id}_S${String(next.number).padStart(2, "0")}_${next.type}_${stamp}`;
 }
 
 // "YYYY-MM-DD HH:MM:SS" in the device's own time zone.

@@ -3,10 +3,14 @@
  *
  * ONLINE (Firebase, see js/firebase-setup.js and firestore.rules):
  *   Login            email + password, handled entirely by Firebase Authentication.
- *   identities/{uid}     IDENTITY: email, first/last name, participant code.
- *                        The ONLY place a name or email is stored.
- *   participants/{code}  RESEARCH: code-only record with intake answers + dev flag.
+ *   identities/{uid}     IDENTITY: email, first/last name, participant code, and
+ *                        the signed consent (typed names). The ONLY place names
+ *                        or an email are stored.
+ *   participants/{code}  RESEARCH: code-only record with intake answers, consent
+ *                        (version, time, whether a parent/guardian signed; no
+ *                        names) and the dev flag.
  *   counters/...         hands out the next code: P001, P002, ... (dev: D001, ...)
+ *   settings/enrollment  the sign-up lock (made by hand in the console; see firestore.rules)
  *
  *   participants/{code}/sessions/...   session attempts + trial-level data (see below)
  *
@@ -39,6 +43,8 @@ function friendlyAuthError(err) {
 }
 
 const pad3 = (n) => String(n).padStart(3, "0");
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const NO_CONNECTION = friendlyAuthError({ code: "auth/network-request-failed" });
 
 // Creates the login, then (in ONE all-or-nothing database transaction) takes
 // the next participant code and writes the identity and research records.
@@ -101,7 +107,7 @@ async function createAccount({ email, password, first_name, last_name, intake, c
       if (err.code === "permission-denied" && attempt < MAX_TRIES) {
         // Probably someone else took this code a moment ago: wait, try the next one.
         console.warn(`Sign-up refused (try ${attempt}), trying again`);
-        await new Promise((resolve) => setTimeout(resolve, 300 + Math.random() * 700 * attempt));
+        await wait(300 + Math.random() * 700 * attempt);
         continue;
       }
       // Give up. Remove the login only if we know no records were saved, so the
@@ -145,14 +151,14 @@ async function signInToUnfinishedAccount(email, password) {
   try {
     cred = await fbAuth.signInWithEmailAndPassword(email.trim(), password);
   } catch (err) {
-    return err.code === "auth/network-request-failed" || err.code === "auth/too-many-requests" ? { ok: false, error: friendlyAuthError(err) } : exists;
+    // Wrong password (or similar): treat it as the normal "already exists" case.
+    const tryAgainLater = ["auth/network-request-failed", "auth/too-many-requests"].includes(err.code);
+    return tryAgainLater ? { ok: false, error: friendlyAuthError(err) } : exists;
   }
   const saved = await savedCode(cred.user.uid);
   if (saved === null) return { ok: true, cred };   // login without records: finish it
   await logout();                                    // a complete account (or can't tell)
-  return saved === undefined
-    ? { ok: false, error: "Couldn't reach the server. Check your internet connection and try again." }
-    : exists;
+  return saved === undefined ? { ok: false, error: NO_CONNECTION } : exists;
 }
 
 async function login(email, password) {
@@ -234,7 +240,7 @@ async function writeWithRetry(ref, write, alreadyDone) {
       try { if (alreadyDone(await ref.get())) return; } catch (e) { /* can't check; treat as not done */ }
       if (attempt >= 3 || err.code !== "permission-denied") throw err;
       console.warn(`Write to ${ref.path} refused (attempt ${attempt}), retrying`, err);
-      await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
+      await wait(500 * attempt);
     }
   }
 }

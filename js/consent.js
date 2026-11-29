@@ -6,7 +6,8 @@
  * contacts: Abhi asked for these on 2026-11-24). Abhi reported this wording
  * approved on 2026-11-24 (version 2026-11-24.2). On 2026-11-29 the video and
  * fatigue task became 10 minutes, so the two "16-minute" mentions now say
- * "10-minute" (version 2026-11-29.1, NOT yet approved). The text here must
+ * "10-minute" (version 2026-11-29.1; Abhi reported his adult sponsor approved
+ * the time change by email the same day). The text here must
  * match the approved form exactly:
  * any change needs new approval and a new CONFIG.CONSENT.version, with
  * CONFIG.CONSENT.approved set to false until then.

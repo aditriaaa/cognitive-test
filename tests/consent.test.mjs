@@ -56,15 +56,15 @@ const errors = (p) => text(p, "#consent-form .errors");
 // ---- Real (non-dev) visitors: closed until approval ----
 const real = await page("index.html?emulator=0");
 await real.click("text=Create account");
-check("real visitors: told the study isn't open, no form", (await text(real, "#consent-step")).includes("isn't open") &&
-  !(await real.locator("#consent-form").count()));
+check("real visitors: told the study isn't open, no form, no DRAFT notice", (await text(real, "#consent-step")).includes("isn't open") &&
+  !(await real.locator("#consent-form").count()) && !(await real.locator("#consent-draft").isVisible()));
 
 // ---- One form for everyone ----
 const a = await page("index.html?emulator=1");
 await a.click("text=Create account");
 check("consent form comes first, with NO age question", await a.locator("#consent-form").isVisible() &&
   !(await a.locator("text=How old are you").count()));
-check("DRAFT banner shown (10-minute wording not approved yet)", await a.locator("#consent-draft").isVisible());
+check("no DRAFT banner (wording approved)", !(await a.locator("#consent-draft").isVisible()));
 const formText = await text(a, ".consent-text");
 check("form covers: sessions, fatigue task, risks, no diagnosis, data storage, withdrawal",
   ["8 sessions", "10-minute", "Risks", "diagnosis", "Firebase", "stop at any time", "deleted within one year"].every((w) => formText.includes(w)));
@@ -88,7 +88,7 @@ await fillAccount(a, "noguardian@test.dev", 15);
 let r = await records(a);
 check("account made with no guardian, even at age 15 (no one excluded)", r.research.consent.guardian_permission === false);
 check("research record: version, time, guardian yes/no, and NO names",
-  r.research.consent.version === "2026-11-29.1" && r.research.consent.approved === false && r.research.consent.signed_at && !JSON.stringify(r.research).includes("Ada Person"));
+  r.research.consent.version === "2026-11-29.1" && r.research.consent.approved === true && r.research.consent.signed_at && !JSON.stringify(r.research).includes("Ada Person"));
 check("identity record: the participant's signature", r.identity.consent.participant_name === "Ada Person" && !("guardian_name" in r.identity.consent));
 
 // Signs WITH a guardian.

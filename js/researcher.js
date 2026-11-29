@@ -191,6 +191,15 @@ const TRIAL_FIRST_COLUMNS = [
   "time_elapsed", "rt", "response", "outcome"
 ];
 
+const SESSION_FIRST_COLUMNS = [
+  "participant_id", "session_id", "session_number", "session_type", "form", "version", "dev",
+  "start", "end", "complete", "n_trials"
+];
+const INTAKE_FIRST_COLUMNS = [
+  "participant_id", "dev", "created_at", "consent_version", "consent_approved", "consent_signed_at",
+  "consent_guardian_permission", "intake_version"
+];
+
 async function downloadTrials() {
   const rows = shownSessions();
   if (!rows.length) return setErrors($("r-errors"), ["No sessions to download."]);
@@ -247,9 +256,7 @@ function clearProgress() {
 function downloadSessions() {
   const rows = shownSessions().map(({ id, ...s }) => ({ session_id: id, ...s }));
   if (!rows.length) return setErrors($("r-errors"), ["No sessions to download."]);
-  download(`cogbat_${which()}_sessions_${today()}.csv`, toCsv(rows, [
-    "participant_id", "session_id", "session_number", "session_type", "form", "version", "dev",
-    "start", "end", "complete", "n_trials"]));
+  download(`cogbat_${which()}_sessions_${today()}.csv`, toCsv(rows, SESSION_FIRST_COLUMNS));
 }
 
 function downloadIntake() {
@@ -264,7 +271,7 @@ function downloadIntake() {
              intake_version: version, ...answers };
   });
   if (!rows.length) return setErrors($("r-errors"), ["No participants to download."]);
-  download(`cogbat_${which()}_intake_${today()}.csv`, toCsv(rows, ["participant_id", "dev", "created_at", "consent_version", "consent_approved", "consent_signed_at", "consent_guardian_permission", "intake_version"]));
+  download(`cogbat_${which()}_intake_${today()}.csv`, toCsv(rows, INTAKE_FIRST_COLUMNS));
 }
 
 // ---------------------------------------------------------------------------

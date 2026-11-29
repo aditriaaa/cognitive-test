@@ -10,8 +10,9 @@
  *
  * The answer buttons are colour patches with no words, so answering is about
  * the ink only. Dark background, because yellow text is hard to read on white.
- * NOTE: needs normal colour vision (red/green). The study does not screen for
- * colour blindness yet; see the open questions in CLAUDE.md.
+ * NOTE: needs normal colour vision (red/green). The intake asks about colour
+ * blindness (colour_blind); everyone still does Stroop, and the analysis decides
+ * what to do with those participants' Stroop data (see CLAUDE.md).
  *
  * Trial order comes from the frozen lists in js/forms.js (form A or B).
  */
