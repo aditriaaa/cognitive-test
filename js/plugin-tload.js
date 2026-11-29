@@ -13,7 +13,7 @@
  *   digit  -> tap ODD or EVEN
  * Taps are timed on "pointerdown"; only the first tap per item counts.
  *
- * A whole block is one data row (so a 16-minute task is a handful of rows, not
+ * A whole block is one data row (so a 10-minute task is a handful of rows, not
  * thousands of database writes). The row still holds EVERY item in `items`:
  *   [stream position, character, kind L/D, target, response, rt ms, correct]
  * (response "skipped" = the item's time passed without being drawn, e.g. the

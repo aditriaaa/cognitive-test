@@ -7,7 +7,7 @@
  * protocol produced which data.
  */
 const CONFIG = {
-  VERSION: "0.6.3", // 0.2.0: at-home accounts; 0.2.1: follow-ups only after "Yes", session 1 only; 0.2.2: caffeine detail split into "what" + "how much"; 0.3.0: battery of several tasks (M2, in progress); 0.3.1: intake asks about colour blindness, flanker 220 trials (~4 min); 0.4.0: TloadDback calibration (end of B4, B5) + 16-min fatigue task, test order random in blocks of 4 (M3, in progress); 0.5.0: all 8 sessions open, enrollment switch (M4); 0.5.1: T-rest video (YouTube, 16 min); 0.5.2: T-rest video = CC BY waterfall video from Wikimedia Commons, plain video player; 0.5.3: forgot password, local session start time recorded; 0.6.0: consent form at sign-up (draft wording); 0.6.1: pastel look around the tasks (task stimuli unchanged); 0.6.2: consent wording marked approved, draft banner off (wording unchanged); 0.6.3: study title on the home page
+  VERSION: "0.7.0", // 0.2.0: at-home accounts; 0.2.1: follow-ups only after "Yes", session 1 only; 0.2.2: caffeine detail split into "what" + "how much"; 0.3.0: battery of several tasks (M2, in progress); 0.3.1: intake asks about colour blindness, flanker 220 trials (~4 min); 0.4.0: TloadDback calibration (end of B4, B5) + 16-min fatigue task, test order random in blocks of 4 (M3, in progress); 0.5.0: all 8 sessions open, enrollment switch (M4); 0.5.1: T-rest video (YouTube, 16 min); 0.5.2: T-rest video = CC BY waterfall video from Wikimedia Commons, plain video player; 0.5.3: forgot password, local session start time recorded; 0.6.0: consent form at sign-up (draft wording); 0.6.1: pastel look around the tasks (task stimuli unchanged); 0.6.2: consent wording marked approved, draft banner off (wording unchanged); 0.6.3: study title on the home page; 0.7.0: video and fatigue task 10 min instead of 16 (Abhi, 2026-11-29), consent wording updated to match (new version, not yet approved)
 
   // Which session comes next is worked out automatically from how many
   // sessions the participant has COMPLETED (see nextSession() in main.js):
@@ -25,8 +25,8 @@ const CONFIG = {
   // approved" banner and real sign-ups are refused) until the new wording is
   // approved, and change version (it is saved with every consent).
   CONSENT: {
-    version: "2026-11-24.2",   // same wording as DRAFT-2026-11-24.2
-    approved: true
+    version: "2026-11-29.1",   // .1: video and fatigue task 10 minutes (was 16); otherwise as 2026-11-24.2 (approved)
+    approved: false            // NOT approved yet: send the new wording to the IRB/SRC, then set true
   },
 
   SCHEDULE: {
@@ -115,7 +115,7 @@ const CONFIG = {
     feedbackMs: 800
   },
 
-  // TloadDback: the 16-min cognitive-fatigue task for the T-fatigue session
+  // TloadDback: the 10-min cognitive-fatigue task for the T-fatigue session
   // (Borragan et al., 2016; calibration as in the 2025 TloadDback calibration
   // study, PMC12330871). Letters and digits alternate on screen:
   //   letter -> tap SAME if it is the same as the previous letter (1-back)
@@ -146,23 +146,23 @@ const CONFIG = {
     maxStdMs: 1500,               // slowest; if even this is not passed, "calibrated: false" (not excluded by the app)
     maxCalibrationBlocks: 16,     // safety limit (~15 min)
     // The fatigue task itself
-    mainMinutes: 16,
+    mainMinutes: 10,             // 10 min (Abhi, 2026-11-29; was 16 as in Borragan et al., 2016)
     chunkSeconds: 120,            // saved in 2-min chunks (one data row each, every item inside)
     // Prespecified compliance rule (applied in the ANALYSIS, recorded here):
-    // the T-fatigue session counts only if weighted accuracy over the 16 min is
+    // the T-fatigue session counts only if weighted accuracy over the 10 min is
     // at least 70% and there is no 2-minute stretch without a single tap.
     compliance: { minWeightedAccuracy: 0.70, maxSecondsWithoutTap: 120 }
   },
 
-  // Neutral video for the T-rest session (plan: "a neutral 16-minute nature
-  // video, so both test sessions are equal in length"). The first 16 minutes
+  // Neutral video for the T-rest session, as long as the fatigue task, so both
+  // test sessions are equal in length. The first 10 minutes
   // of a calm 3-hour video of a small waterfall (Alsea Falls, Oregon) with
   // natural sound, streamed from Wikimedia Commons (no ads, no tracking).
   // LICENCE: CC BY 3.0, author "MoneySavingVideos" (original on YouTube,
   // 2012): free to use with credit, so the credit line below is shown under
   // the video and must also be cited in the methods.
   // Commons page: https://commons.wikimedia.org/wiki/File:%E2%99%A5%E2%99%A5_Very_Relaxing_3_Hour_Video_of_SMALL_Waterfall.webm
-  // The 16 minutes are counted in VIDEO time, so loading pauses don't shorten it.
+  // The 10 minutes are counted in VIDEO time, so loading pauses don't shorten it.
   REST_VIDEO: {
     // Versions made by Commons, best first; the iPad plays the first it supports
     // (WebM: Safari on iPadOS 17.4+; the 360p QuickTime file is the fallback).
@@ -172,7 +172,7 @@ const CONFIG = {
     ],
     credit: "Video: &ldquo;Very Relaxing 3 Hour Video of SMALL Waterfall&rdquo; by MoneySavingVideos, CC BY 3.0, via Wikimedia Commons.",
     startSeconds: 0,             // from the beginning ...
-    watchSeconds: 960,           // ... to 16:00
+    watchSeconds: 600,           // ... to 10:00 (Abhi, 2026-11-29; was 16:00)
     maxWallMinutes: 30           // safety net: if it can't play, move on after 30 min (logged)
   },
 
@@ -186,8 +186,8 @@ const CONFIG = {
     dsstSeconds: 20,
     stroopTrials: 12,
     tloadBlockItems: 12,       // familiarization/calibration blocks of 12 instead of 30/60
-    tloadMainSeconds: 40,      // fatigue task 40 s instead of 16 min ...
+    tloadMainSeconds: 40,      // fatigue task 40 s instead of 10 min ...
     tloadChunkSeconds: 20,     // ... in 20 s chunks
-    restVideoSeconds: 15       // rest video: 15 s instead of 16 min
+    restVideoSeconds: 15       // rest video: 15 s instead of 10 min
   }
 };

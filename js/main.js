@@ -14,7 +14,7 @@
  *   baseline:        welcome → pre-session facts → pre VAS → battery → post VAS
  *                    (→ TloadDback calibration at the end of baselines 4 and 5) → end
  *   test-rest /      welcome → pre-session facts → pre VAS
- *   test-fatigue:    → 16-min video (rest) OR 16-min TloadDback (fatigue)
+ *   test-fatigue:    → 10-min video (rest) OR 10-min TloadDback (fatigue)
  *                    → fatigue VAS (manipulation check) → battery → post VAS → end
  * (The one-time intake questions are on the Create account page instead.)
  *
@@ -323,7 +323,7 @@ const END = {
   data: { task: "end" }
 };
 
-// T-rest: the 16-min neutral nature video (js/plugin-rest-video.js, settings
+// T-rest: the 10-min neutral nature video (js/plugin-rest-video.js, settings
 // in CONFIG.REST_VIDEO). Same length as the TloadDback task in T-fatigue.
 function restVideo() {
   const V = CONFIG.REST_VIDEO;
@@ -342,7 +342,7 @@ function restVideo() {
 function buildTimeline(jsPsych, next) {
   const timeline = [WELCOME, preSessionFacts(), VAS_INSTRUCTIONS, ...preSessionVas()];
 
-  // Test sessions: 16-min fatigue task or video, then the fatigue rating (manipulation check).
+  // Test sessions: 10-min fatigue task or video, then the fatigue rating (manipulation check).
   if (next.type === "test-fatigue") timeline.push(buildTloadMain({ stdMs: next.tload.std, source: next.tload.source }));
   if (next.type === "test-rest") timeline.push(restVideo());
   if (next.type === "test-fatigue" || next.type === "test-rest") timeline.push(postManipulationVas());
@@ -517,7 +517,7 @@ function showSessionDone(target, state) {
 // ---------------------------------------------------------------------------
 
 // Keep the screen awake during a session so the device doesn't auto-lock
-// mid-task (matters most in the 16-minute video, where nobody touches the
+// mid-task (matters most in the 10-minute video, where nobody touches the
 // screen). Screen Wake Lock: Safari 16.4+, Chrome; only on https (or
 // localhost). If not supported or not allowed, nothing happens.
 // The device cancels the request whenever the page is hidden (another app,

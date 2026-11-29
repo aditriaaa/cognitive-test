@@ -73,6 +73,6 @@ function totalSessions(participant_id) {
 // Rough length shown on the participant home page, in minutes.
 function sessionMinutes(next) {
   if (next.type === "familiarization") return 30;
-  if (next.type === "test-rest" || next.type === "test-fatigue") return 40;
+  if (next.type === "test-rest" || next.type === "test-fatigue") return 35;   // 10-min video/fatigue task + battery (was 40 with 16 min)
   return next.calibration ? 35 : 20;
 }

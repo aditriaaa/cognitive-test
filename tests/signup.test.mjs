@@ -11,6 +11,10 @@
 // Plus: the database unreachable, an existing account, the sign-up lock.
 // Only this computer is contacted (the real Firebase project can't be reached).
 import { BASE, IPAD, check, finish, launch } from "./helpers.mjs";
+import fs from "node:fs";
+
+// The consent version the app uses now (the lock must name the same one).
+const CONSENT_VERSION = fs.readFileSync("js/config.js", "utf8").match(/CONSENT: \{\s*version: "([^"]+)"/)[1];
 
 const EMU = "http://127.0.0.1";
 const FS = 8080;   // Firestore emulator port (see firebase.json)
@@ -59,7 +63,7 @@ const direct = (p, o) => p.evaluate((o) => createAccount({ email: o.email, passw
   intake: { age: "16" }, dev: o.dev, consent: { version: CONFIG.CONSENT.version, approved: true, signed_at: "x", participant_name: "AB" } }), o);
 const setLock = (open) => fetch(`${EMU}:${FS}/v1/projects/demo-cognitivebattery/databases/(default)/documents/settings/enrollment`, {
   method: "PATCH", headers: { Authorization: "Bearer owner", "Content-Type": "application/json" },
-  body: JSON.stringify({ fields: { open: { booleanValue: open }, consent_version: { stringValue: "2026-11-24.2" } } }) });
+  body: JSON.stringify({ fields: { open: { booleanValue: open }, consent_version: { stringValue: CONSENT_VERSION } } }) });
 
 // ---- 1. Many people at the same moment ----
 for (const [n, dev] of [[3, true], [8, true], [5, false]]) {

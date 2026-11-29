@@ -10,7 +10,7 @@
  *   2. It plays from start_seconds. A transparent layer covers it, so taps
  *      can't pause it. If it pauses anyway (e.g. the app was hidden), it resumes.
  *   3. The trial ends when the VIDEO reaches start_seconds + watch_seconds
- *      (16:00). Counting video time means loading pauses don't shorten what
+ *      (10:00 in the study). Counting video time means loading pauses don't shorten what
  *      the participant sees.
  *   4. Safety net: if it can't play (no internet), the trial ends after
  *      max_wall_minutes and says why.

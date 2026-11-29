@@ -4,7 +4,7 @@
  *   buildTloadCalibration  end of baselines 4 and 5 (after the battery):
  *                          finds the fastest pace this person can keep up
  *                          with at >= 85% weighted accuracy.
- *   buildTloadMain         the T-fatigue session: 16 minutes at that pace.
+ *   buildTloadMain         the T-fatigue session: 10 minutes at that pace (CONFIG.TLOAD.mainMinutes).
  *
  * Settings: CONFIG.TLOAD. Item streams: TLOAD_STREAMS in js/forms.js.
  * Each block is one jsPsych trial (js/plugin-tload.js) whose data row holds
@@ -171,7 +171,7 @@ function chooseTloadStd(results) {
 }
 
 // ---------------------------------------------------------------------------
-// The 16-minute fatigue task (T-fatigue session)
+// The 10-minute fatigue task (T-fatigue session)
 // ---------------------------------------------------------------------------
 function buildTloadMain({ stdMs, source }) {
   const T = CONFIG.TLOAD, S = TLOAD_STREAMS;
@@ -184,7 +184,7 @@ function buildTloadMain({ stdMs, source }) {
       <p>This time the task lasts <b>${minutes} minute${minutes === 1 ? "" : "s"}</b> without a break.
       Keep going and do your best the whole time.</p>`),
     {
-      // One 2-minute chunk, repeated until 16 minutes; the stream continues
+      // One 2-minute chunk, repeated until 10 minutes; the stream continues
       // from where the last chunk stopped, so it is one continuous task.
       timeline: [{
         ...tloadBlock({ stream: S.main, stdMs, phase: "main", data: { std_source: source },

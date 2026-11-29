@@ -1,4 +1,4 @@
-// video.test.mjs — the T-rest video, in quick mode (15 s instead of 16 min).
+// video.test.mjs — the T-rest video, in quick mode (15 s instead of 10 min).
 //
 // Run:  python3 tools/serve.py   (in another terminal), then  npm run test:video
 // Needs an internet connection (the video streams from Wikimedia Commons).
