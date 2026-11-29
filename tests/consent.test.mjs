@@ -53,11 +53,17 @@ const records = (p) => p.evaluate(async () => {
 });
 const errors = (p) => text(p, "#consent-form .errors");
 
-// ---- Real (non-dev) visitors: closed until approval ----
+// ---- Real (non-dev) visitors: what they see depends on CONFIG.ENROLLMENT_OPEN ----
 const real = await page("index.html?emulator=0");
+const enrollmentOpen = await real.evaluate(() => CONFIG.ENROLLMENT_OPEN && CONFIG.CONSENT.approved);
 await real.click("text=Create account");
-check("real visitors: told the study isn't open, no form, no DRAFT notice", (await text(real, "#consent-step")).includes("isn't open") &&
-  !(await real.locator("#consent-form").count()) && !(await real.locator("#consent-draft").isVisible()));
+if (enrollmentOpen) {
+  check("real visitors (study open): consent form, no DRAFT notice", (await real.locator("#consent-form").count()) === 1 &&
+    !(await real.locator("#consent-draft").isVisible()));
+} else {
+  check("real visitors (study closed): told it isn't open, no form, no DRAFT notice", (await text(real, "#consent-step")).includes("isn't open") &&
+    !(await real.locator("#consent-form").count()) && !(await real.locator("#consent-draft").isVisible()));
+}
 
 // ---- One form for everyone ----
 const a = await page("index.html?emulator=1");

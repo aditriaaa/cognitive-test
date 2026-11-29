@@ -23,7 +23,8 @@ const CONFIG = {
   //   0.6.2: consent wording marked approved, draft banner off (wording unchanged)
   //   0.6.3: study title on the home page
   //   0.7.0: video and fatigue task 10 min instead of 16 (Abhi, 2026-11-29), consent wording updated to match (new version 2026-11-29.1; adult sponsor approved by email the same day)
-  VERSION: "0.7.0",
+  //   1.0.0: pilot release (tag v1.0-pilot): sign-ups open (ENROLLMENT_OPEN true, 2026-11-29); protocol as 0.7.0
+  VERSION: "1.0.0",
 
   // Which session comes next is worked out automatically from how many
   // sessions the participant has COMPLETED (see nextSession() in js/schedule.js):
@@ -33,7 +34,7 @@ const CONFIG = {
   // dev/test accounts (?dev=1) still work. Set to true only after approval.
   // The database has its own lock (settings/enrollment, see firestore.rules):
   // BOTH must be open before anyone can join.
-  ENROLLMENT_OPEN: false,
+  ENROLLMENT_OPEN: true,      // opened 2026-11-29 for the pilot (Abhi); the Firestore lock settings/enrollment must also be open
 
   // Consent / parental permission / assent (wording in js/consent.js).
   // approved: true since 2026-11-24: Abhi reported the wording approved. If the
