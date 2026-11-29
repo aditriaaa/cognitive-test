@@ -37,6 +37,13 @@ const QUICK = IS_LOCAL && PARAMS.get("quick") === "1";
 // The local emulator (?emulator=1) and quick mode are always dev mode.
 const DEV = PARAMS.get("dev") === "1" || USE_EMULATOR || QUICK;
 
+// Test mode normally SHORTENS every task (CONFIG.DEV). Adding &full=1
+// (e.g. ?dev=1&full=1) keeps test mode (dev=true on every row, no 24 h wait)
+// but runs every task, break, video and the fatigue task at its REAL length,
+// to check a whole session on a real iPad. Real participants are never in
+// test mode, so this can't affect them.
+const SHORT = DEV && PARAMS.get("full") !== "1";
+
 // ---------------------------------------------------------------------------
 // Screens
 // ---------------------------------------------------------------------------
@@ -325,7 +332,7 @@ function restVideo() {
     sources: V.sources,
     credit: V.credit,
     start_seconds: V.startSeconds,
-    watch_seconds: DEV ? CONFIG.DEV.restVideoSeconds : V.watchSeconds,
+    watch_seconds: SHORT ? CONFIG.DEV.restVideoSeconds : V.watchSeconds,
     max_wall_minutes: V.maxWallMinutes,
     data: { task: "rest_video" }
   };
@@ -477,6 +484,7 @@ async function finishSession(jsPsych, participant_id, session_id, uploads, targe
   clearTimeout(slow);
   // Only now is it safe to leave the page.
   window.removeEventListener("beforeunload", warnOnLeave);
+  stopKeepingScreenOn();
   showSessionDone(target, saved ? "saved" : "failed");
 }
 
@@ -508,12 +516,28 @@ function showSessionDone(target, state) {
 // Device housekeeping
 // ---------------------------------------------------------------------------
 
-// Keep the screen awake so the device doesn't auto-lock mid-task.
-// (Screen Wake Lock: Safari 16.4+, Chrome. If not supported, nothing happens.)
-async function keepScreenOn() {
+// Keep the screen awake during a session so the device doesn't auto-lock
+// mid-task (matters most in the 16-minute video, where nobody touches the
+// screen). Screen Wake Lock: Safari 16.4+, Chrome; only on https (or
+// localhost). If not supported or not allowed, nothing happens.
+// The device cancels the request whenever the page is hidden (another app,
+// Control Center, screen off), so ask again each time the page is shown.
+let screenWanted = false;
+let screenLock = null;   // the device's "stay awake" handle while we hold one
+async function requestScreenOn() {
+  if (!screenWanted || document.visibilityState !== "visible") return;
+  if (screenLock && !screenLock.released) return;   // already held
   try {
-    if ("wakeLock" in navigator) await navigator.wakeLock.request("screen");
+    if ("wakeLock" in navigator) screenLock = await navigator.wakeLock.request("screen");
   } catch (e) { /* not allowed or not supported */ }
+}
+document.addEventListener("visibilitychange", requestScreenOn);
+function keepScreenOn() { screenWanted = true; requestScreenOn(); }
+// Session over: let the device auto-lock normally again.
+function stopKeepingScreenOn() {
+  screenWanted = false;
+  if (screenLock) screenLock.release().catch(() => {});
+  screenLock = null;
 }
 
 // Safari ignores user-scalable=no, so block the pinch gesture directly.
@@ -533,6 +557,7 @@ function setup() {
     // Say which Firebase is in use, so a failed login is easy to explain.
     if (USE_EMULATOR) banner.textContent += " (local emulator: it must be running)";
     if (QUICK) banner.textContent = "QUICK TEST: no login, nothing uploaded";
+    if (!SHORT) banner.textContent += " · FULL LENGTH";
   }
   document.getElementById("intake-fields").innerHTML = INTAKE_FORM_HTML;
 

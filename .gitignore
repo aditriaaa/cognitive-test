@@ -5,3 +5,6 @@ data/
 *-debug.log
 stuck.png
 tests/output/
+
+# Research plan PDFs: personal details (address), never commit to the public repo
+*Research Plan*.pdf

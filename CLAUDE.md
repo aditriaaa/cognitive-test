@@ -36,6 +36,8 @@ Does comparing a person to their own past performance detect a real change in co
 | **Custom unanchored VAS** (`js/plugin-vas.js`) | Default slider starts at a position and biases answers toward it. Ours: blank line, no ticks/numbers, mark appears on first touch, draggable, Continue disabled until placed |
 | Pre-generated **parallel forms A/B** for stimulus orders | Limits memorization across sessions; same versions for everyone |
 | `?dev=1` URL flag shortens tasks and sets `dev=true` on every row | Test data can never be mistaken for real data |
+| `&full=1` with test mode (e.g. `?dev=1&full=1`, added 2026-11-29) | Real task/break/video/fatigue-task lengths while staying in test mode (`SHORT` in main.js), to check a whole session on a real iPad. Test-mode rows are still `dev=true`; no 24 h wait. |
+| Stay-awake (Screen Wake Lock) re-requested whenever the page becomes visible again during a session, released at session end (2026-11-29) | iPadOS drops the lock when the page is hidden; without it the screen can auto-lock in the 16-min video. Only works on https/localhost (not over home Wi-Fi http). Video test failed 1 of 2 engines in 3 runs on a heavily loaded Mac (also seen 2026-11-24 before this change); not yet compared with the committed code. |
 | `?quick=1` quick test mode (localhost only, added 2026-10-14) | For building tasks: no login, starts a session straight away as `QUICKTEST` (session number 0), nothing uploaded, data only in the browser backup; always dev. `&type=baseline|test-rest|test-fatigue`, `&form=B`. |
 | Plain HTML/JS, no build step | Abhi can read and edit everything; hostable on GitHub Pages |
 

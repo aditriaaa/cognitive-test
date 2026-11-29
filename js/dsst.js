@@ -43,7 +43,7 @@ function dsstKey(key) {
 
 function buildDsst({ practice, form }) {
   const D = CONFIG.DSST;
-  const durationMs = (DEV ? CONFIG.DEV.dsstSeconds : D.durationSeconds) * 1000;
+  const durationMs = (SHORT ? CONFIG.DEV.dsstSeconds : D.durationSeconds) * 1000;
   const keypad = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => ({ label: String(d), value: String(d) }));
 
   // phase "practice": untimed, feedback. phase "test": the 90 s block.

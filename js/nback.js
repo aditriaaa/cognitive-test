@@ -57,7 +57,7 @@ function buildNback({ practice, form }) {
       data: { task: "instructions" }
     });
   }
-  const n = DEV ? CONFIG.DEV.nbackTrials : N.trials;
+  const n = SHORT ? CONFIG.DEV.nbackTrials : N.trials;
   timeline.push(...FORMS[form].nback.slice(0, n).map((t, i) => trial(t, i, "test")));
   return { timeline };
 }

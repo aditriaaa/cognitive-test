@@ -42,7 +42,7 @@ function tloadBlock({ stream, stdMs, phase, kinds = "both", data = {}, on_finish
     type: jsPsychTload,
     stream,
     std_ms: stdMs,
-    n_items: () => (DEV ? Math.min(CONFIG.DEV.tloadBlockItems, value(stream).length) : value(stream).length),
+    n_items: () => (SHORT ? Math.min(CONFIG.DEV.tloadBlockItems, value(stream).length) : value(stream).length),
     blank_ms: T.blankMs,
     weights: T.weights,
     show_letter_button: kinds !== "digits",
@@ -107,7 +107,7 @@ function buildTloadCalibration(jsPsych, { which }) {
       // Pause before the next round. After the last round it takes 0 s and shows
       // nothing (a skipped trial would leave a gap in trial_index).
       tloadPause(() => (cal.done ? "" : "<p>Next round starting...</p>"),
-                 () => (cal.done ? 0 : (DEV ? 1 : 4) * 1000))
+                 () => (cal.done ? 0 : (SHORT ? 1 : 4) * 1000))
     ],
     loop_function: () => !cal.done
   });
@@ -175,8 +175,8 @@ function chooseTloadStd(results) {
 // ---------------------------------------------------------------------------
 function buildTloadMain({ stdMs, source }) {
   const T = CONFIG.TLOAD, S = TLOAD_STREAMS;
-  const totalMs = (DEV ? CONFIG.DEV.tloadMainSeconds : T.mainMinutes * 60) * 1000;
-  const chunkMs = (DEV ? CONFIG.DEV.tloadChunkSeconds : T.chunkSeconds) * 1000;
+  const totalMs = (SHORT ? CONFIG.DEV.tloadMainSeconds : T.mainMinutes * 60) * 1000;
+  const chunkMs = (SHORT ? CONFIG.DEV.tloadChunkSeconds : T.chunkSeconds) * 1000;
   let pos = 0, prevLetter = null, elapsed = 0, chunk = 0;
   const minutes = Math.max(1, Math.round(totalMs / 60000));
   return { timeline: [

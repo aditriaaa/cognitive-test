@@ -73,7 +73,7 @@ function buildFlanker({ practice, form }) {
       data: { task: "instructions" }
     });
   }
-  const n = DEV ? CONFIG.DEV.flankerTrials : F.trials;
+  const n = SHORT ? CONFIG.DEV.flankerTrials : F.trials;
   timeline.push(...FORMS[form].flanker.slice(0, n).map((t, i) => trial(t, i, "test")));
   return { timeline };
 }

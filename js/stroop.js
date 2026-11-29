@@ -60,7 +60,7 @@ function buildStroop({ practice, form }) {
       data: { task: "instructions" }
     });
   }
-  const n = DEV ? CONFIG.DEV.stroopTrials : S.trials;
+  const n = SHORT ? CONFIG.DEV.stroopTrials : S.trials;
   timeline.push(...FORMS[form].stroop.slice(0, n).map((t, i) => trial(t, i, "test")));
   return { timeline };
 }

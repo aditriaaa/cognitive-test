@@ -10,13 +10,13 @@
 function buildBattery(jsPsych, { practice, form }) {
   const builders = {
     pvt: () => buildPvt(jsPsych, {
-      practice, durationSeconds: DEV ? CONFIG.DEV.pvtDurationSeconds : CONFIG.PVT.durationSeconds }),
+      practice, durationSeconds: SHORT ? CONFIG.DEV.pvtDurationSeconds : CONFIG.PVT.durationSeconds }),
     nback: () => buildNback({ practice, form }),
     flanker: () => buildFlanker({ practice, form }),
     dsst: () => buildDsst({ practice, form }),
     stroop: () => buildStroop({ practice, form })
   };
-  const breakSeconds = DEV ? CONFIG.DEV.breakSeconds : CONFIG.BATTERY.breakSeconds;
+  const breakSeconds = SHORT ? CONFIG.DEV.breakSeconds : CONFIG.BATTERY.breakSeconds;
 
   const timeline = [];
   CONFIG.BATTERY.order.forEach((task, i) => {
