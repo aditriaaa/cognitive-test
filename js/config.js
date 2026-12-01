@@ -25,7 +25,8 @@ const CONFIG = {
   //   0.7.0: video and fatigue task 10 min instead of 16 (Abhi, 2026-11-29), consent wording updated to match (new version 2026-11-29.1; adult sponsor approved by email the same day)
   //   1.0.0: pilot release (tag v1.0-pilot): sign-ups open (ENROLLMENT_OPEN true, 2026-11-29); protocol as 0.7.0
   //   1.0.1: encouraging line on the breaks between tasks ("Keep pushing! / Almost there! Only N tasks to go!") (Abhi, 2026-11-30)
-  VERSION: "1.0.1",
+  //   1.1.0: 2-back 84 trials / 25 matches (was 90 / 27, ~3.5 min), flanker 192 trials (was 220, ~4.0 min); forms regenerated (Abhi, 2026-11-30)
+  VERSION: "1.1.0",
 
   // Which session comes next is worked out automatically from how many
   // sessions the participant has COMPLETED (see nextSession() in js/schedule.js):
@@ -86,8 +87,8 @@ const CONFIG = {
   // The letter sequences for forms A and B are pre-generated in js/forms.js.
   NBACK: {
     letters: ["B", "D", "F", "H", "K", "M", "R", "T"], // clearly different shapes
-    trials: 90,                // 90 × 2.5 s = 3.75 min
-    targets: 27,               // 30% of trials are matches
+    trials: 84,                // 84 × 2.5 s = 3.5 min (was 90 / 3.75 min until 1.1.0)
+    targets: 25,               // ~30% of trials are matches (was 27)
     practiceTrials: 20,        // familiarization only, with feedback
     practiceTargets: 6,
     letterMs: 500,             // letter visible for 0.5 s ...
@@ -100,7 +101,7 @@ const CONFIG = {
   // incongruent minus congruent RT cost". Confirm before the pilot.
   // The trial ORDER for forms A and B is pre-generated in js/forms.js.
   FLANKER: {
-    trials: 220,               // ~4 min (research plan): 55 of each congruent/incongruent x left/right.
+    trials: 192,               // ~4.0 min: 48 of each congruent/incongruent x left/right (was 220 / ~4.6 min until 1.1.0)
                                // Each trial ~1.05-1.1 s (0.5 s cross + typical 0.5-0.6 s response).
     practiceTrials: 12,        // familiarization session only, with feedback
     fixationMs: 500,           // "+" before each row of arrows

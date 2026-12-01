@@ -200,7 +200,11 @@ function tloadStream(mode, nItems, seed) {
 
 const T = CONFIG.TLOAD;
 // Main task: enough items for the whole task at the fastest pace, plus 10%.
-const mainItems = 2 * Math.ceil((T.mainMinutes * 60000 / T.minStdMs) * 1.1 / 2);
+// Sized for 16 minutes (the original length) even though the task now runs
+// 10 (0.7.0): the stream in use since 0.4.0 was made this way, and keeping the
+// size keeps it identical; the task simply stops after mainMinutes.
+const STREAM_MINUTES = 16;
+const mainItems = 2 * Math.ceil((STREAM_MINUTES * 60000 / T.minStdMs) * 1.1 / 2);
 const TLOAD = {
   famLetters: tloadStream("letters", T.singleTaskItems, "tload-fam-letters"),
   famDigits: tloadStream("digits", T.singleTaskItems, "tload-fam-digits"),
