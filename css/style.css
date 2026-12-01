@@ -424,6 +424,7 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px s
 
 /* Break between tasks */
 .break-count { font-size: 48px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.break-cheer { font-size: 24px; font-weight: 700; }
 
 /* 2-back letters */
 .nback-letter { font-size: min(140px, 30vw); font-weight: 700; color: var(--task-ink); line-height: 1; }

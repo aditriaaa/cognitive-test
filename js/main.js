@@ -355,7 +355,8 @@ function buildTimeline(jsPsych, next) {
 
   // The task battery (js/battery.js). Practice only in familiarization;
   // later sessions go straight to the real blocks.
-  timeline.push(buildBattery(jsPsych, { practice: next.type === "familiarization", form: next.form }));
+  timeline.push(buildBattery(jsPsych, { practice: next.type === "familiarization", form: next.form,
+                                     tasksAfter: next.calibration ? 1 : 0 }));
   timeline.push(...postSessionVas());
 
   // End of baselines 4 and 5: TloadDback calibration, AFTER the battery and its

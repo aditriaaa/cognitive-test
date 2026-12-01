@@ -24,7 +24,8 @@ const CONFIG = {
   //   0.6.3: study title on the home page
   //   0.7.0: video and fatigue task 10 min instead of 16 (Abhi, 2026-11-29), consent wording updated to match (new version 2026-11-29.1; adult sponsor approved by email the same day)
   //   1.0.0: pilot release (tag v1.0-pilot): sign-ups open (ENROLLMENT_OPEN true, 2026-11-29); protocol as 0.7.0
-  VERSION: "1.0.0",
+  //   1.0.1: encouraging line on the breaks between tasks ("Keep pushing! / Almost there! Only N tasks to go!") (Abhi, 2026-11-30)
+  VERSION: "1.0.1",
 
   // Which session comes next is worked out automatically from how many
   // sessions the participant has COMPLETED (see nextSession() in js/schedule.js):
