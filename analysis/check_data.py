@@ -36,7 +36,7 @@ VAS_TEST_SESSIONS = ["fatigue_post_manipulation"]
 INTAKE = ["age", "handedness", "prior_cognitive_tests", "video_game_hours_week",
           "typical_sleep_hours", "needs_glasses", "colour_blind",
           "consent_version", "consent_signed_at", "consent_guardian_permission"]   # consent version, when, guardian signed?
-TASKS = ["pvt", "nback", "flanker", "dsst", "stroop"]
+TASKS = ["pvt", "nback", "flanker", "dsst"]   # + "stroop" in sessions before 1.3.0 (pilot)
 CALIBRATION_SESSIONS = {5: "1", 6: "2"}   # end of baselines 4 and 5 (session numbers)
 
 PVT_LAPSE_MS = 355        # PVT-B lapse threshold (Basner & Dinges, 2011)
@@ -218,9 +218,13 @@ def main(trials_path, sessions_path, intake_path):
             "pvt": check("PVT: mean RT, lapses, RT variability", sid, lambda: pvt_measures(rows)),
             "nback": check("2-back: d', hit RT, RT variability", sid, lambda: nback_measures(rows)),
             "flanker": check("Flanker: accuracy, RT cost, RT variability", sid, lambda: conflict_measures(rows, "flanker")),
-            "stroop": check("Stroop: accuracy, RT cost, RT variability", sid, lambda: conflict_measures(rows, "stroop")),
             "dsst": check("DSST: correct items", sid, lambda: dsst_measures(rows)),
         }
+
+        # Stroop: only in pilot sessions before 1.3.0 (removed from the battery after the pilot).
+        m["stroop"] = (check("Stroop (pilot sessions before 1.3.0): accuracy, RT cost, RT variability", sid,
+                             lambda: conflict_measures(rows, "stroop"))
+                       if any(x["task"] == "stroop" for x in rows) else None)
 
         if kind == "test-fatigue":
             m["tload"] = check("T-fatigue: TloadDback compliance (accuracy, no-tap stretch)", sid, lambda: tload_compliance(rows))

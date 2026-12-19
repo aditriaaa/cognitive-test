@@ -7,7 +7,9 @@
  * approved on 2026-11-24 (version 2026-11-24.2). On 2026-11-29 the video and
  * fatigue task became 10 minutes, so the two "16-minute" mentions now say
  * "10-minute" (version 2026-11-29.1; Abhi reported his adult sponsor approved
- * the time change by email the same day). The text here must
+ * the time change by email the same day). On 2026-12-18 the Stroop task was
+ * removed, so "five short tap-the-screen tasks" became "four" (version
+ * 2026-12-18.1; Abhi reported this as already approved). The text here must
  * match the approved form exactly:
  * any change needs new approval and a new CONFIG.CONSENT.version, with
  * CONFIG.CONSENT.approved set to false until then.
@@ -35,7 +37,7 @@ const STUDY_DESCRIPTION = `
     <li>8 sessions on an iPad at home, at least 24 hours apart, ideally at about the same time of day.
       Each takes about 20 to 40 minutes. The first session includes practice of every task.</li>
     <li>Each session: a few questions (for example how many hours you slept, and whether you had caffeine),
-      short ratings of how you feel, and five short tap-the-screen tasks.</li>
+      short ratings of how you feel, and four short tap-the-screen tasks.</li>
     <li>In one of the last two sessions you watch a calm 10-minute nature video. In the other you do a
       10-minute task with letters and numbers that is designed to be mentally tiring.</li>
   </ul>

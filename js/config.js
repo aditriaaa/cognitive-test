@@ -27,7 +27,8 @@ const CONFIG = {
   //   1.0.1: encouraging line on the breaks between tasks ("Keep pushing! / Almost there! Only N tasks to go!") (Abhi, 2026-11-30)
   //   1.1.0: 2-back 84 trials / 25 matches (was 90 / 27, ~3.5 min), flanker 192 trials (was 220, ~4.0 min); forms regenerated (Abhi, 2026-11-30)
   //   1.2.0: TloadDback practice (end of session 5 / B4): each part runs once, no score shown, no "try again" loop (was: dual block repeated up to 5x until 85%, "You got X% right" after each part); speed test in session 5 = ONE round at 1400 ms, recorded as single_round, not used for the T-fatigue pace; session 6 calibration unchanged (Abhi, 2026-12-18)
-  VERSION: "1.2.0",
+  //   1.3.0: Stroop removed from the battery (pilot reliability: lowest ICC, 0.14, 4 people / 12 baselines; analysis/pilot_reliability.py); battery = PVT, 2-back, flanker, DSST. Consent says "four" tasks (version 2026-12-18.1). Colour-blind intake question kept (Abhi, 2026-12-18)
+  VERSION: "1.3.0",
 
   // Which session comes next is worked out automatically from how many
   // sessions the participant has COMPLETED (see nextSession() in js/schedule.js):
@@ -45,8 +46,8 @@ const CONFIG = {
   // approved" banner and real sign-ups are refused) until the new wording is
   // approved, and change version (it is saved with every consent).
   CONSENT: {
-    version: "2026-11-29.1",   // .1: video and fatigue task 10 minutes (was 16); otherwise as 2026-11-24.2
-    approved: true             // Abhi, 2026-11-29: adult sponsor approved the time change by email
+    version: "2026-12-18.1",   // "four" tap-the-screen tasks (was "five", Stroop removed in 1.3.0); otherwise as 2026-11-29.1
+    approved: true             // Abhi, 2026-12-18: reported removing Stroop as already approved (2026-11-29.1: sponsor approved 10-min change)
   },
 
   SCHEDULE: {
@@ -75,10 +76,12 @@ const CONFIG = {
 
   // The battery: tasks in a FIXED order (research plan: "fixed task order,
   // standardized 30-second breaks between tasks"). Tasks are added to this list
-  // as they are built (M2). Stroop is in the pilot only; the main study keeps
-  // the 4 most reliable tasks (ICC >= 0.6).
+  // as they are built (M2). The main study keeps the 4 most reliable tasks
+  // (ICC >= 0.6). Stroop was in the pilot (until 1.2.0) and was dropped in
+  // 1.3.0 (lowest pilot ICC); its code (js/stroop.js) and settings stay so the
+  // pilot data can be read and the change can be undone.
   BATTERY: {
-    order: ["pvt", "nback", "flanker", "dsst", "stroop"],
+    order: ["pvt", "nback", "flanker", "dsst"],
     breakSeconds: 30
   },
 

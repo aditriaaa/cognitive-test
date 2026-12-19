@@ -140,11 +140,12 @@ for (const s of sessions.filter((x) => x.complete === "true")) {
   const outOfOrder = rows.findIndex((t, i) => Number(t.trial_index) !== i);
   if (outOfOrder >= 0) why.push(`trial_index ${rows[outOfOrder].trial_index} at row ${outOfOrder}`);
   if (!rows.every((t) => t.session_number === s.session_number && t.form === s.form && t.dev === "true")) why.push("labels");
-  const missing = ["pvt", "nback", "flanker", "dsst", "stroop"].filter((t) => !tasks.has(t));
+  const missing = ["pvt", "nback", "flanker", "dsst"].filter((t) => !tasks.has(t));
   if (missing.length) why.push("missing " + missing.join("/"));
+  if (tasks.has("stroop")) why.push("Stroop still present (removed in 1.3.0)");
   if (why.length) bad.push(`${s.session_id.slice(9, 12)}: ${why.join(", ")}`);
 }
-check("every complete session: all trials present, in order, labels match, all 5 tasks", bad.length === 0, bad.join(" "));
+check("every complete session: all trials present, in order, labels match, all 4 tasks, no Stroop", bad.length === 0, bad.join(" "));
 const unfinished = trials.filter((t) => t.session_complete === "false");
 check("unfinished session: the trials done before quitting are kept", unfinished.length > 0 && unfinished.every((t) => t.session_number === "2"), `${unfinished.length} rows`);
 check("practice only in session 1", trials.some((t) => t.session_type === "familiarization" && t.phase === "practice") &&

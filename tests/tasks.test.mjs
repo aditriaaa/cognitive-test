@@ -27,8 +27,8 @@ const of = (task, phase) => rows.filter((r) => r.task === task && (!phase || r.p
 // ---- Order ----
 const order = rows.map((r) => r.task).filter((t) => ["pvt", "break", "nback", "flanker", "dsst", "stroop"].includes(t))
   .filter((t, i, a) => t !== a[i - 1]);
-check("task order: pvt, nback, flanker, dsst, stroop, with a break between each",
-  order.join(",") === "pvt,break,nback,break,flanker,break,dsst,break,stroop", order.join(","));
+check("task order: pvt, nback, flanker, dsst (no Stroop since 1.3.0), with a break between each",
+  order.join(",") === "pvt,break,nback,break,flanker,break,dsst", order.join(","));
 const version = await page.evaluate(() => CONFIG.VERSION);
 check("every row labelled QUICKTEST, form A, dev, current version", rows.every((r) =>
   r.participant_id === "QUICKTEST" && r.form === "A" && r.dev === "true" && r.version === version), version);
@@ -87,16 +87,9 @@ const blockMs = Number(dsT[dsT.length - 1].time_elapsed) - (Number(dsT[0].time_e
 check("DSST: block stops at the time limit (20 s in dev)", blockMs >= 19500 && blockMs <= 20600, `${(blockMs / 1000).toFixed(2)} s, ${dsT.length} items`);
 check("DSST: RT at the tap delay", rtOk(dsAnswered, rt.dsst), range(dsAnswered));
 
-// ---- Stroop ----
-const st = of("stroop");
-check("Stroop: practice list then form A, in order",
-  of("stroop", "practice").every((r, i) => r.word === forms.practice.stroop[i].word && r.ink === forms.practice.stroop[i].ink) &&
-  of("stroop", "test").every((r, i) => r.word === forms.A.stroop[i].word && r.ink === forms.A.stroop[i].ink));
-check("Stroop: congruent/incongruent labels right", st.every((r) => r.condition === (r.word === r.ink ? "congruent" : "incongruent")));
-check("Stroop: ink taps scored right (incl. deliberate errors)", st.every((r, i) =>
-  (r.correct === "true") === !log.stroop[i].wrong && (r.response === r.ink) === !log.stroop[i].wrong));
-check("Stroop: RT at the tap delay", rtOk(st, rt.stroop), range(st));
+// ---- Stroop: removed from the battery in 1.3.0 ----
+check("no Stroop trials (removed in 1.3.0)", of("stroop").length === 0);
 
-check("touch recorded as the input type", [...fl, ...st, ...dsAnswered].filter((r) => !isNull(r.rt)).every((r) => r.pointer_type === "touch"));
+check("touch recorded as the input type", [...fl, ...dsAnswered].filter((r) => !isNull(r.rt)).every((r) => r.pointer_type === "touch"));
 await browser.close();
 finish();

@@ -7,9 +7,12 @@
 // signs (tick + typed name, required); a parent/guardian section is optional
 // but must be completed if started. Checks the screens, what ends up in the
 // database (names only in the identity record), the rules, and the sign-up lock.
+import fs from "fs";
 import { BASE, IPAD, check, finish, launch } from "./helpers.mjs";
 
 const browser = await launch();
+// The consent version the app uses now (js/config.js), e.g. "2026-12-18.1".
+const CONSENT_VERSION = fs.readFileSync("js/config.js", "utf8").match(/CONSENT: \{\s*version: "([^"]+)"/)[1];
 async function page(url) {
   const context = await browser.newContext({ ...IPAD });
   // Only this computer may be contacted: the real Firebase project can't be reached.
@@ -72,6 +75,7 @@ check("consent form comes first, with NO age question", await a.locator("#consen
   !(await a.locator("text=How old are you").count()));
 check("no DRAFT banner (wording approved)", !(await a.locator("#consent-draft").isVisible()));
 const formText = await text(a, ".consent-text");
+check("form says four tap-the-screen tasks (Stroop removed in 1.3.0)", formText.includes("four short tap-the-screen tasks") && !formText.includes("five"));
 check("form covers: sessions, fatigue task, risks, no diagnosis, data storage, withdrawal",
   ["8 sessions", "10-minute", "Risks", "diagnosis", "Firebase", "stop at any time", "deleted within one year"].every((w) => formText.includes(w)));
 check("no [bracket] placeholders left in the form", !/\[[^\]]+\]/.test(formText));
@@ -94,7 +98,7 @@ await fillAccount(a, "noguardian@test.dev", 15);
 let r = await records(a);
 check("account made with no guardian, even at age 15 (no one excluded)", r.research.consent.guardian_permission === false);
 check("research record: version, time, guardian yes/no, and NO names",
-  r.research.consent.version === "2026-11-29.1" && r.research.consent.approved === true && r.research.consent.signed_at && !JSON.stringify(r.research).includes("Ada Person"));
+  r.research.consent.version === CONSENT_VERSION && r.research.consent.approved === true && r.research.consent.signed_at && !JSON.stringify(r.research).includes("Ada Person"));
 check("identity record: the participant's signature", r.identity.consent.participant_name === "Ada Person" && !("guardian_name" in r.identity.consent));
 
 // Signs WITH a guardian.
