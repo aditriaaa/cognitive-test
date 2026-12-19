@@ -75,6 +75,7 @@ check("consent form comes first, with NO age question", await a.locator("#consen
   !(await a.locator("text=How old are you").count()));
 check("no DRAFT banner (wording approved)", !(await a.locator("#consent-draft").isVisible()));
 const formText = await text(a, ".consent-text");
+check("form says at least 8 hours apart (1.4.0)", formText.includes("at least 8 hours apart") && !formText.includes("24 hours"));
 check("form says four tap-the-screen tasks (Stroop removed in 1.3.0)", formText.includes("four short tap-the-screen tasks") && !formText.includes("five"));
 check("form covers: sessions, fatigue task, risks, no diagnosis, data storage, withdrawal",
   ["8 sessions", "10-minute", "Risks", "diagnosis", "Firebase", "stop at any time", "deleted within one year"].every((w) => formText.includes(w)));

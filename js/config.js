@@ -28,7 +28,8 @@ const CONFIG = {
   //   1.1.0: 2-back 84 trials / 25 matches (was 90 / 27, ~3.5 min), flanker 192 trials (was 220, ~4.0 min); forms regenerated (Abhi, 2026-11-30)
   //   1.2.0: TloadDback practice (end of session 5 / B4): each part runs once, no score shown, no "try again" loop (was: dual block repeated up to 5x until 85%, "You got X% right" after each part); speed test in session 5 = ONE round at 1400 ms, recorded as single_round, not used for the T-fatigue pace; session 6 calibration unchanged (Abhi, 2026-12-18)
   //   1.3.0: Stroop removed from the battery (pilot reliability: lowest ICC, 0.14, 4 people / 12 baselines; analysis/pilot_reliability.py); battery = PVT, 2-back, flanker, DSST. Consent says "four" tasks (version 2026-12-18.1). Colour-blind intake question kept (Abhi, 2026-12-18)
-  VERSION: "1.3.0",
+  //   1.4.0: minimum gap between sessions 8 h (was 24 h); consent "at least 8 hours apart" (version 2026-12-19.1, reported already approved) (Abhi, 2026-12-19)
+  VERSION: "1.4.0",
 
   // Which session comes next is worked out automatically from how many
   // sessions the participant has COMPLETED (see nextSession() in js/schedule.js):
@@ -46,15 +47,15 @@ const CONFIG = {
   // approved" banner and real sign-ups are refused) until the new wording is
   // approved, and change version (it is saved with every consent).
   CONSENT: {
-    version: "2026-12-18.1",   // "four" tap-the-screen tasks (was "five", Stroop removed in 1.3.0); otherwise as 2026-11-29.1
-    approved: true             // Abhi, 2026-12-18: reported removing Stroop as already approved (2026-11-29.1: sponsor approved 10-min change)
+    version: "2026-12-19.1",   // "at least 8 hours apart" (was 24, 1.4.0); "four" tasks since 2026-12-18.1
+    approved: true             // Abhi, 2026-12-19: reported the 8-hour gap as already approved (2026-12-18.1: Stroop removal; 2026-11-29.1: 10-min change)
   },
 
   SCHEDULE: {
     // How many sessions are offered (all 8 since M4). Lower it only to test.
     sessionsAvailable: 8,
     baselineSessions: 5,          // B1–B5 (may become 4 after the pilot)
-    minHoursBetweenSessions: 24,  // protocol: sessions at least 24 h apart (not enforced in dev mode)
+    minHoursBetweenSessions: 8,   // protocol: sessions at least 8 h apart (was 24 until 1.4.0; not enforced in dev mode)
 
     // PLACEHOLDER RULE: check against the research plan before data collection.
     // Form alternates by session number: session 1 = A, 2 = B, 3 = A, ...

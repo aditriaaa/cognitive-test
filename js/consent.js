@@ -9,7 +9,10 @@
  * "10-minute" (version 2026-11-29.1; Abhi reported his adult sponsor approved
  * the time change by email the same day). On 2026-12-18 the Stroop task was
  * removed, so "five short tap-the-screen tasks" became "four" (version
- * 2026-12-18.1; Abhi reported this as already approved). The text here must
+ * 2026-12-18.1; Abhi reported this as already approved). On 2026-12-19 the
+ * minimum gap between sessions became 8 hours, so "at least 24 hours apart"
+ * became "at least 8 hours apart" (version 2026-12-19.1; Abhi reported this
+ * as already approved). The text here must
  * match the approved form exactly:
  * any change needs new approval and a new CONFIG.CONSENT.version, with
  * CONFIG.CONSENT.approved set to false until then.
@@ -34,7 +37,7 @@ const STUDY_DESCRIPTION = `
 
   <h3>What you will do</h3>
   <ul>
-    <li>8 sessions on an iPad at home, at least 24 hours apart, ideally at about the same time of day.
+    <li>8 sessions on an iPad at home, at least 8 hours apart, ideally at about the same time of day.
       Each takes about 20 to 40 minutes. The first session includes practice of every task.</li>
     <li>Each session: a few questions (for example how many hours you slept, and whether you had caffeine),
       short ratings of how you feel, and four short tap-the-screen tasks.</li>

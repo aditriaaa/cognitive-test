@@ -32,14 +32,16 @@ check("every block of 4 participants: 2 rest-first + 2 fatigue-first", codes.eve
 check("both test sessions in every plan", codes.every((c) => sessionPlan(c).slice(6).sort().join() === "test-fatigue,test-rest"));
 check("dev (D) codes use their own list", ["D001", "D002", "D003", "D004"].map(firstTest).join("") === TEST_ORDER.D.slice(0, 4));
 
-// The 24-hour lock.
+// The lock between sessions (CONFIG.SCHEDULE.minHoursBetweenSessions: 8 h since 1.4.0).
 let n = nextSession(rec("P001", []));
 check("new participant: session 1 open now", n.number === 1 && !n.availableAt && n.type === "familiarization" && n.form === "A");
 n = nextSession(rec("P001", [done(1, 3)]));
 check("3 h after session 1: session 2 locked", n.number === 2 && n.availableAt instanceof Date);
-check("  ...and it opens 24 h after session 1 ended", Math.abs(n.availableAt - (Date.now() + 21 * 3600e3)) < 5000);
-n = nextSession(rec("P001", [done(1, 25)]));
-check("25 h after session 1: session 2 open, form B", n.number === 2 && !n.availableAt && n.form === "B");
+check("  ...and it opens 8 h after session 1 ended", Math.abs(n.availableAt - (Date.now() + 5 * 3600e3)) < 5000);
+n = nextSession(rec("P001", [done(1, 7.9)]));
+check("7.9 h after session 1: still locked", n.number === 2 && n.availableAt instanceof Date);
+n = nextSession(rec("P001", [done(1, 9)]));
+check("9 h after session 1: session 2 open, form B", n.number === 2 && !n.availableAt && n.form === "B");
 n = nextSession(rec("P001", [done(1, 30), { session_number: 2, complete: false, dev: false, end: null }]));
 check("a quit attempt does not count and does not lock", n.number === 2 && !n.availableAt);
 n = nextSession(rec("P001", [done(1, 3, true)]));

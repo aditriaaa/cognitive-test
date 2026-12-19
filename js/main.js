@@ -33,12 +33,12 @@ const PARAMS = new URLSearchParams(window.location.search);
 // Only on this computer (localhost), never on the hosted site.
 const QUICK = IS_LOCAL && PARAMS.get("quick") === "1";
 
-// ?dev=1 = test mode: shorter tasks, no 24 h wait, dev=true on every row.
+// ?dev=1 = test mode: shorter tasks, no wait between sessions, dev=true on every row.
 // The local emulator (?emulator=1) and quick mode are always dev mode.
 const DEV = PARAMS.get("dev") === "1" || USE_EMULATOR || QUICK;
 
 // Test mode normally SHORTENS every task (CONFIG.DEV). Adding &full=1
-// (e.g. ?dev=1&full=1) keeps test mode (dev=true on every row, no 24 h wait)
+// (e.g. ?dev=1&full=1) keeps test mode (dev=true on every row, no wait between sessions)
 // but runs every task, break, video and the fatigue task at its REAL length,
 // to check a whole session on a real iPad. Real participants are never in
 // test mode, so this can't affect them.
