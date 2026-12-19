@@ -52,15 +52,11 @@ function tloadBlock({ stream, stdMs, phase, kinds = "both", data = {}, on_finish
   };
 }
 
-const pct = (x) => Math.round(x * 100) + "%";
-
 // ---------------------------------------------------------------------------
 // Calibration: which = 1 (end of B4, starts with a familiarization) or 2 (end of B5)
 // ---------------------------------------------------------------------------
 function buildTloadCalibration(jsPsych, { which }) {
   const T = CONFIG.TLOAD, S = TLOAD_STREAMS;
-  // The most recent TloadDback block's data (for the feedback screens).
-  const lastTload = () => jsPsych.data.get().filter({ task: "tload" }).last(1).values()[0];
   const timeline = [];
 
   if (which === 1) {
@@ -71,24 +67,36 @@ function buildTloadCalibration(jsPsych, { which }) {
       <p><b>Part 1: letters only.</b> Tap <b>SAME LETTER</b> when a letter is the same as the one just before it.
       Otherwise, don't tap.</p>`));
     timeline.push(tloadBlock({ stream: S.famLetters, stdMs: fam, phase: "familiarization-letters", kinds: "letters" }));
-    timeline.push(tloadScreen(() => `<p>You got ${pct(lastTload().letter_accuracy)} right.</p>
-      <p><b>Part 2: numbers only.</b> Tap <b>ODD</b> or <b>EVEN</b> for each number.</p>`, "Next"));
+    // Each practice part runs ONCE and moves on. The score is saved in the data
+    // row (letter/digit/weighted accuracy) but NOT shown, and there is no
+    // "try again" (Abhi, 1.2.0: the repeats took up participants' time).
+    timeline.push(tloadScreen(`<p><b>Part 2: numbers only.</b> Tap <b>ODD</b> or <b>EVEN</b> for each number.</p>`, "Next"));
     timeline.push(tloadBlock({ stream: S.famDigits, stdMs: fam, phase: "familiarization-digits", kinds: "digits" }));
-    timeline.push(tloadScreen(() => `<p>You got ${pct(lastTload().digit_accuracy)} right.</p>
-      <h2>Part 3: both together</h2>${TLOAD_RULES}`, "Next"));
+    timeline.push(tloadScreen(`<h2>Part 3: both together</h2>${TLOAD_RULES}`, "Next"));
+    // Both together: one block (the first of the pre-generated practice sequences).
+    timeline.push(tloadBlock({ stream: S.famDual[0], stdMs: fam, phase: "familiarization-dual" }));
+  }
 
-    // Both together, repeated (up to 5 blocks, a new sequence each time) until 85% is reached.
-    let famBlock = 0;
-    const passedOrOut = () => lastTload().weighted_accuracy >= T.passAccuracy || famBlock >= T.familiarizationMaxDualBlocks;
+  // Session 5 (calibration 1) since 1.2.0: ONE speed-test round at the starting
+  // pace, its result saved, then the session ends (no repeats). It is flagged
+  // single_round and not used to pick the T-fatigue pace: that comes from the
+  // full calibration in session 6 (calibration 2).
+  if (which === 1 && T.firstCalibrationOneRound) {
+    timeline.push(tloadScreen(`<h2>One more round</h2>${TLOAD_RULES}
+      <p>One round, a little faster. Just do your best. It takes about a minute.</p>`));
+    timeline.push(tloadBlock({ stream: S.calibration[0][0], stdMs: T.calibrationStartStdMs, phase: "calibration",
+                               data: { calibration: 1, block: 1 } }));
     timeline.push({
-      timeline: [
-        tloadBlock({ stream: () => S.famDual[famBlock], stdMs: fam, phase: "familiarization-dual",
-                     on_finish: () => { famBlock++; } }),
-        tloadScreen(() => `<p>You got ${pct(lastTload().weighted_accuracy)} right.</p>` +
-          (passedOrOut() ? "<p>Well done. Now the speed test.</p>" : "<p>Let's try that once more.</p>"), "Next")
-      ],
-      loop_function: () => !passedOrOut()
+      ...tloadScreen("<h2>Done</h2><p>Thanks, that's the end of this task.</p>", "Continue", "tload_calibration_result"),
+      on_finish: (data) => {
+        const blk = jsPsych.data.get().filter({ task: "tload" }).last(1).values()[0];
+        Object.assign(data, {
+          calibration: 1, std_final: blk.std_ms, calibrated: false, single_round: true, n_blocks: 1,
+          blocks: [{ std: blk.std_ms, accuracy: blk.weighted_accuracy, pass: blk.weighted_accuracy >= T.passAccuracy }]
+        });
+      }
     });
+    return { timeline };
   }
 
   timeline.push(tloadScreen(`<h2>Speed test</h2>${TLOAD_RULES}
@@ -164,6 +172,7 @@ function calibrationState() {
 // result (flagged). Returns { std, source }.
 function chooseTloadStd(results) {
   const T = CONFIG.TLOAD;
+  results = results.filter((r) => !r.single_round);   // session 5's single round (1.2.0) doesn't count
   const good = results.filter((r) => r.calibrated);
   if (good.length) return { std: Math.min(...good.map((r) => r.std_final)), source: "calibrated" };
   if (results.length) return { std: Math.max(...results.map((r) => r.std_final)), source: "not-calibrated" };

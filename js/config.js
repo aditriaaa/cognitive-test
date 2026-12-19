@@ -26,7 +26,8 @@ const CONFIG = {
   //   1.0.0: pilot release (tag v1.0-pilot): sign-ups open (ENROLLMENT_OPEN true, 2026-11-29); protocol as 0.7.0
   //   1.0.1: encouraging line on the breaks between tasks ("Keep pushing! / Almost there! Only N tasks to go!") (Abhi, 2026-11-30)
   //   1.1.0: 2-back 84 trials / 25 matches (was 90 / 27, ~3.5 min), flanker 192 trials (was 220, ~4.0 min); forms regenerated (Abhi, 2026-11-30)
-  VERSION: "1.1.0",
+  //   1.2.0: TloadDback practice (end of session 5 / B4): each part runs once, no score shown, no "try again" loop (was: dual block repeated up to 5x until 85%, "You got X% right" after each part); speed test in session 5 = ONE round at 1400 ms, recorded as single_round, not used for the T-fatigue pace; session 6 calibration unchanged (Abhi, 2026-12-18)
+  VERSION: "1.2.0",
 
   // Which session comes next is worked out automatically from how many
   // sessions the participant has COMPLETED (see nextSession() in js/schedule.js):
@@ -153,10 +154,13 @@ const CONFIG = {
     familiarizationStdMs: 1500,
     singleTaskItems: 30,          // letters-only block, then digits-only block
     dualBlockItems: 60,           // 30 letters + 30 digits (also the calibration block size)
-    familiarizationMaxDualBlocks: 5,
+    // (until 1.2.0 the dual block repeated, up to 5 times, until 85%, with the score shown)
     // Calibration: start at 1400 ms; each block passed -> 100 ms faster. After the
     // first failed block, go back to the last speed passed and repeat it until it
     // has been passed 3 times (a failure there -> 100 ms slower). Result = that speed.
+    // Session 5 (first calibration) since 1.2.0: just ONE round at calibrationStartStdMs,
+    // recorded (single_round: true), then the session ends; session 6 runs the full calibration.
+    firstCalibrationOneRound: true,
     calibrationStartStdMs: 1400,
     stepMs: 100,
     passAccuracy: 0.85,           // weighted accuracy needed to pass a block

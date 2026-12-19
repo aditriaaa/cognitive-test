@@ -6,7 +6,7 @@
  * TEST_ORDER: which test session comes first for each participant number
  *   (R = rest first, F = fatigue first), random in blocks of 4.
  * TLOAD_STREAMS: TloadDback items, one character each (letters and digits).
- * Generated for CONFIG.VERSION 1.1.0.
+ * Generated for CONFIG.VERSION 1.2.0.
  * To change: edit tools/make-forms.mjs or the counts in js/config.js,
  * run "node tools/make-forms.mjs", and bump CONFIG.VERSION.
  */

@@ -204,11 +204,14 @@ const T = CONFIG.TLOAD;
 // 10 (0.7.0): the stream in use since 0.4.0 was made this way, and keeping the
 // size keeps it identical; the task simply stops after mainMinutes.
 const STREAM_MINUTES = 16;
+// 5 practice "both together" sequences, as generated before 1.2.0 (only the first
+// is used now); kept at 5 so js/forms.js stays byte-identical.
+const FAM_DUAL_STREAMS = 5;
 const mainItems = 2 * Math.ceil((STREAM_MINUTES * 60000 / T.minStdMs) * 1.1 / 2);
 const TLOAD = {
   famLetters: tloadStream("letters", T.singleTaskItems, "tload-fam-letters"),
   famDigits: tloadStream("digits", T.singleTaskItems, "tload-fam-digits"),
-  famDual: Array.from({ length: T.familiarizationMaxDualBlocks }, (_, i) => tloadStream("dual", T.dualBlockItems, `tload-fam-dual-${i}`)),
+  famDual: Array.from({ length: FAM_DUAL_STREAMS }, (_, i) => tloadStream("dual", T.dualBlockItems, `tload-fam-dual-${i}`)),
   // Two different sets of blocks: the first calibration (B4) and the second (B5).
   calibration: [1, 2].map((c) => Array.from({ length: T.maxCalibrationBlocks },
     (_, i) => tloadStream("dual", T.dualBlockItems, `tload-cal${c}-${i}`))),

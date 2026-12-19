@@ -2,10 +2,11 @@
 //
 // Run:  python3 tools/serve.py   (in another terminal), then  npm run test:tload
 //
-// Part 1: a baseline session with the FIRST calibration (familiarization +
-//   speed test, short dev blocks). The simulated participant answers every
-//   item correctly at 900 ms per item or slower, and gets every digit wrong
-//   when it is faster -> the calibration must end at 900 ms.
+// Part 1a: session 5 (FIRST calibration, since 1.2.0): practice parts once
+//   each with no score shown, then one speed-test round, recorded as single_round.
+// Part 1b: session 6 (SECOND calibration, full speed test). The simulated
+//   participant answers every item correctly at 900 ms per item or slower,
+//   and gets every digit wrong when faster -> the calibration must end at 900 ms.
 // Part 2: a T-fatigue session at 600 ms per item (40 s in dev, in 20 s chunks):
 //   exact pace, one continuous item stream across chunks, every item scored
 //   right, reaction times recorded.
@@ -47,6 +48,12 @@ async function runQuick(params, keepUpAtOrAbove) {
       if (b) setTimeout(() => { if (b.isConnected) b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" })); }, TAP_MS);
     }).observe(document, { subtree: true, childList: true, characterData: true });
   }, { TAP_MS, keepUpAtOrAbove });
+  // Keep all text shown on screen (to check no score is displayed).
+  await page.addInitScript(() => {
+    window.__seenText = "";
+    new MutationObserver(() => { const t = document.getElementById("jspsych-target"); if (t) window.__seenText += " | " + t.innerText; })
+      .observe(document, { subtree: true, childList: true });
+  });
   await page.goto(`${BASE}/index.html?quick=1&${params}`);
   // (The battery runs at its normal dev length here: quick mode starts the
   // session while the page loads, before a test could shorten anything.)
@@ -56,27 +63,41 @@ async function runQuick(params, keepUpAtOrAbove) {
 }
 const items = (row) => JSON.parse(row.items).map(([pos, c, kind, target, response, rt, correct]) => ({ pos, c, kind, target, response, rt, correct }));
 
-// ---------------- Part 1: calibration ----------------
-let { end, rows } = await runQuick("type=baseline&calibrate=1", 900);
-check("calibration session finished", end.includes("Quick test finished"));
-const tl = rows.filter((r) => r.task === "tload");
-const phases = [...new Set(tl.map((r) => r.phase))];
-check("familiarization: letters, digits, both, then calibration", phases.join(",") ===
-  "familiarization-letters,familiarization-digits,familiarization-dual,calibration", phases.join(","));
-check("familiarization at 1500 ms per item", tl.filter((r) => r.phase.startsWith("familiarization")).every((r) => r.std_ms === "1500"));
-const cal = tl.filter((r) => r.phase === "calibration");
-console.log("      calibration blocks:", cal.map((r) => `${r.std_ms}:${r.weighted_accuracy}`).join("  "));
-check("at 900 ms or slower (keeps up) every block is 100%, incl. repeated letters in the letters-only block",
-  tl.filter((r) => Number(r.std_ms) >= 900).every((r) => r.weighted_accuracy === "1"),
-  tl.filter((r) => Number(r.std_ms) >= 900 && r.weighted_accuracy !== "1").map((r) => `${r.phase} ${r.std_ms}: ${r.weighted_accuracy}`).join("; "));
-check("calibration starts at 1400 ms and speeds up by 100 ms per passed block",
-  cal[0].std_ms === "1400" && cal[1].std_ms === "1300");
-const result = rows.find((r) => r.task === "tload_calibration_result");
-check("result row: 900 ms, calibrated", result && result.std_final === "900" && result.calibrated === "true",
-  result && `${result.std_final} ms, calibrated=${result.calibrated}, ${result.n_blocks} blocks`);
+// ---------------- Part 1a: session 5 (first calibration, 1.2.0) ----------------
+// Practice parts once each (no score shown, no repeats), then ONE speed-test round.
+let { page, end, rows } = await runQuick("type=baseline&calibrate=1", 900);
+check("session 5: finished", end.includes("Quick test finished"));
+let tl = rows.filter((r) => r.task === "tload");
+check("session 5: letters, digits, both (once each), then ONE speed-test round at 1400 ms",
+  tl.map((r) => r.phase).join(",") === "familiarization-letters,familiarization-digits,familiarization-dual,calibration" &&
+  tl[3].std_ms === "1400", tl.map((r) => `${r.phase}@${r.std_ms}`).join(","));
+check("session 5: practice at 1500 ms per item", tl.slice(0, 3).every((r) => r.std_ms === "1500"));
+check("session 5: practice scores still saved", tl.every((r) => r.weighted_accuracy !== "" && r.weighted_accuracy !== "null"));
+const shown = await page.evaluate(() => window.__seenText || "");
+let result = rows.find((r) => r.task === "tload_calibration_result");
+check("session 5: result row = that one round, single_round, not calibrated",
+  result && result.std_final === "1400" && result.single_round === "true" && result.calibrated === "false" && result.n_blocks === "1",
+  result && `${result.std_final} ms, single_round=${result.single_round}, calibrated=${result.calibrated}`);
+check("session 5: no percentage shown on any screen", !/\d+%/.test(shown), shown.match(/[^.]*\d+%[^.]*/)?.[0]);
 check("calibration comes after the battery and its ratings", rows.findIndex((r) => r.task === "tload") >
   rows.map((r) => r.task).lastIndexOf("vas"));
 check("every block row holds all its items", tl.every((r) => items(r).length === Number(r.n_items)));
+
+// ---------------- Part 1b: session 6 (second calibration, unchanged) ----------------
+({ end, rows } = await runQuick("type=baseline&calibrate=2", 900));
+check("session 6: finished", end.includes("Quick test finished"));
+tl = rows.filter((r) => r.task === "tload");
+check("session 6: no practice, straight to the speed test", tl.every((r) => r.phase === "calibration"));
+const cal = tl;
+console.log("      calibration blocks:", cal.map((r) => `${r.std_ms}:${r.weighted_accuracy}`).join("  "));
+check("at 900 ms or slower (keeps up) every block is 100%",
+  tl.filter((r) => Number(r.std_ms) >= 900).every((r) => r.weighted_accuracy === "1"),
+  tl.filter((r) => Number(r.std_ms) >= 900 && r.weighted_accuracy !== "1").map((r) => `${r.std_ms}: ${r.weighted_accuracy}`).join("; "));
+check("calibration starts at 1400 ms and speeds up by 100 ms per passed block",
+  cal[0].std_ms === "1400" && cal[1].std_ms === "1300");
+result = rows.find((r) => r.task === "tload_calibration_result");
+check("result row: 900 ms, calibrated", result && result.std_final === "900" && result.calibrated === "true",
+  result && `${result.std_final} ms, calibrated=${result.calibrated}, ${result.n_blocks} blocks`);
 
 // ---------------- Part 2: the fatigue task ----------------
 ({ end, rows } = await runQuick("type=test-fatigue&std=600", 0));

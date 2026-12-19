@@ -30,7 +30,7 @@ async function device() {
   await page.waitForSelector("#screen-home:not([hidden])");
   await page.evaluate(() => {
     CONFIG.SCHEDULE.sessionsAvailable = 8;
-    Object.assign(CONFIG.DEV, { pvtDurationSeconds: 3, breakSeconds: 1, nbackTrials: 6, flankerTrials: 8, dsstSeconds: 5, stroopTrials: 6,
+    Object.assign(CONFIG.DEV, { pvtDurationSeconds: 3, breakSeconds: 1, nbackTrials: 12, flankerTrials: 16, dsstSeconds: 5, stroopTrials: 6,
                                 tloadBlockItems: 8, tloadMainSeconds: 20, tloadChunkSeconds: 10 });
   });
   return { ctx, page };
@@ -85,6 +85,12 @@ for (let n = 2; n <= 8; n++) {
   await startSession(dev2.page);
   check(`session ${n} (${plan[n - 1]}) saved`, (await playSession(dev2.page)).includes("has been saved"));
   await dev2.page.click("#done-btn:visible");
+  // The home page must move on to the NEXT session (never offer the same one again).
+  if (n < 8) {
+    await dev2.page.evaluate(() => show("dashboard"));
+    const t = await dashboardText(dev2.page);
+    check(`  after session ${n}: session ${n + 1} offered next`, t.includes(`Session ${n + 1} of 8 is ready`), t.split("\n")[0]);
+  }
 }
 check("after 8 sessions the app says finished", (await dashboardText(dev2.page)).includes("completed all 8 sessions"));
 
@@ -153,6 +159,14 @@ check("calibration results saved in sessions 5 and 6 only", results.map((t) => t
   results.map((t) => `S${t.session_number}: ${t.std_final} ms, calibrated=${t.calibrated}`).join("; "));
 check("familiarization only before the first calibration (session 5)", trials.filter((t) => t.phase && t.phase.startsWith("familiarization-"))
   .every((t) => t.session_number === "5"));
+// Session 5 (1.2.0): practice parts once each + ONE speed-test round, no repeats.
+const s5 = trials.filter((t) => t.session_number === "5" && t.task === "tload");
+check("session 5: practice once each + one speed-test round (no repeats)", s5.map((t) => t.phase).join() ===
+  "familiarization-letters,familiarization-digits,familiarization-dual,calibration", s5.map((t) => t.phase).join());
+check("session 5 result: single_round, not used for the pace; session 6: full calibration",
+  results[0] && results[0].single_round === "true" && results[1] && results[1].calibrated === "true" &&
+  trials.filter((t) => t.session_number === "6" && t.phase === "calibration").length > 1,
+  results.map((t) => `S${t.session_number}: ${t.std_final} ms, single_round=${t.single_round}, calibrated=${t.calibrated}`).join("; "));
 const fatigue = trials.filter((t) => t.session_type === "test-fatigue" && t.task === "tload" && t.phase === "main");
 const best = Math.min(...results.filter((t) => t.calibrated === "true").map((t) => Number(t.std_final)));
 check("T-fatigue runs at the faster calibrated pace, read back from the database", fatigue.length > 0 &&

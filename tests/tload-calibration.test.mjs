@@ -56,6 +56,10 @@ c = chooseTloadStd([{ std_final: 900, calibrated: true }, { std_final: 1500, cal
 check("one good, one failed: the good one (900)", c.std === 900 && c.source === "calibrated");
 c = chooseTloadStd([{ std_final: 1500, calibrated: false }]);
 check("only failed calibrations: 1500, flagged not-calibrated", c.std === 1500 && c.source === "not-calibrated");
+c = chooseTloadStd([{ std_final: 1400, calibrated: false, single_round: true }, { std_final: 1000, calibrated: true }]);
+check("session 5's single round (1.2.0) is ignored: session 6's pace (1000)", c.std === 1000 && c.source === "calibrated");
+c = chooseTloadStd([{ std_final: 1400, calibrated: false, single_round: true }, { std_final: 1300, calibrated: false }]);
+check("single round ignored even when session 6 failed: 1300, flagged", c.std === 1300 && c.source === "not-calibrated");
 c = chooseTloadStd([]);
 check("no calibration found: 1500, flagged", c.std === 1500 && c.source === "no-calibration-found");
 finish();
